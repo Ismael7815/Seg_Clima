@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados de Clima Organizacional - Procuraduría Fiscal del Estado</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    header {
+      background-color: #1a3c6e;
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    h2 {
+      color: #1a3c6e;
+      border-bottom: 2px solid #1a3c6e;
+      padding-bottom: 10px;
+      margin-top: 30px;
+    }
+    h3 {
+      color: #2c5c9e;
+    }
+    .summary-box {
+      background-color: #e6f2ff;
+      border-left: 5px solid #1a3c6e;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .risk-level {
+      text-align: center;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 8px;
+      font-weight: bold;
+      color: #7c5303;
+      background-color: #fffbe6;
+      border: 1px solid #ffe58f;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border: 1px solid #ddd;
+    }
+    th {
+      background-color: #1a3c6e;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f2f7ff;
+    }
+    .action-plan {
+      background-color: #f6ffed;
+      border-left: 5px solid #52c41a;
+      padding: 20px;
+      margin: 25px 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .highlight {
+      background-color: #fffbe6;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: #666;
+      font-size: 14px;
+      border-top: 1px solid #eee;
+      padding-top: 20px;
+    }
+    .comparison {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .comparison > div {
+      width: 48%;
+      min-width: 300px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .comparison > div {
+        width: 100%;
+      }
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      background-color: #f1f1f1;
+      border: 1px solid #ddd;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      margin-right: 5px;
+    }
+    .tab.active {
+      background-color: #1a3c6e;
+      color: white;
+    }
+    .tab-content {
+      display: block;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-top: none;
+      border-radius: 0 5px 5px 5px;
+      background-color: white;
+    }
+    .chart-container {
+      position: relative;
+      height: 400px;
+      margin: 20px 0;
+    }
+    .info-box {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    .finding {
+      background-color: #e6f7ff;
+      border-left: 4px solid #1890ff;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 0 4px 4px 0;
+      font-style: italic;
+    }
+    .questions {
+      background-color: #f9f0ff;
+      border-left: 4px solid #9254de;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .questions h4 {
+      margin-top: 0;
+      color: #531dab;
+    }
+    .severity-high {
+      background-color: #fff1f0;
+      border-left-color: #ff4d4f;
+    }
+    .severity-medium {
+      background-color: #fffbe6;
+      border-left-color: #faad14;
+    }
+    .trend-negative {
+      background-color: #f9f0ff;
+      border-left-color: #eb2f96;
+    }
+    .copyright {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      color: #666;
+      font-size: 14px;
+      border-top: 1px solid #eee;
+      font-style: italic;
+    }
+    .questions-full {
+      background-color: #f0f5ff;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .questions-full h3 {
+      color: #1a3c6e;
+      border-bottom: 2px solid #1a3c6e;
+      padding-bottom: 10px;
+    }
+    .domain-group {
+      margin-bottom: 20px;
+      padding: 15px;
+      background-color: #fafafa;
+      border-radius: 5px;
+    }
+    .domain-title {
+      font-weight: bold;
+      color: #1a3c6e;
+      margin-bottom: 10px;
+    }
+    .variation {
+      font-style: italic;
+      color: #666;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Resultados del Estudio de Clima Organizacional</h1>
+    <p>Procuraduría Fiscal del Estado | Análisis y Líneas de Acción</p>
+  </header>
+
+  <div class="summary-box">
+    <h2>🔍 Información General del Estudio</h2>
+    <p>Recientemente se realizó una evaluación integral del clima organizacional en la Procuraduría Fiscal del Estado. Este estudio analiza el entorno laboral desde múltiples perspectivas, identificando áreas de oportunidad y factores que pueden afectar el bienestar de los colaboradores.</p>
+    <p>El análisis se realizó considerando dos segmentaciones clave: <strong>por género</strong> y <strong>por nivel jerárquico (tabular)</strong>, lo que permite entender mejor las experiencias de diferentes grupos dentro de la institución.</p>
+  </div>
+
+  <h2>📊 Nivel General de Riesgo</h2>
+  <p>El puntaje total promedio obtenido en el estudio fue de <strong>86.73</strong>, lo que se clasifica como un nivel de riesgo <strong>Medio</strong>.</p>
+  
+  <div class="risk-level">
+    NIVEL DE RIESGO: MEDIO (86.73)
+  </div>
+
+  <!-- Interactive Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="openTab('genero')">Comparación por Género</div>
+    <div class="tab" onclick="openTab('nivel')">Comparación por Nivel Tabular</div>
+    <div class="tab" onclick="openTab('dominios')">Análisis por Dominios</div>
+    <div class="tab" onclick="openTab('preguntas')">Preguntas del Cuestionario</div>
+  </div>
+
+  <!-- Tab Content -->
+  <div id="genero" class="tab-content">
+    <h2>👥 Resultados Segmentados por Género</h2>
+    <div class="chart-container">
+      <canvas id="chartGenero"></canvas>
+    </div>
+    
+    <div class="comparison">
+      <div>
+        <h3>👨 Hombres</h3>
+        <p><strong>Puntaje total:</strong> 84.38</p>
+        <p><strong>Nivel de riesgo:</strong> Medio</p>
+        <div class="info-box">
+          <p><strong>Principales factores de riesgo:</strong></p>
+          <ul>
+            <li><strong>Carga mental:</strong> 9.00</li>
+            <li><strong>Violencia laboral:</strong> 5.54</li>
+            <li><strong>Falta de control y autonomía:</strong> 5.69</li>
+            <li><strong>Ritmos de trabajo acelerado:</strong> 4.31</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <h3>👩 Mujeres</h3>
+        <p><strong>Puntaje total:</strong> 88.22</p>
+        <p><strong>Nivel de riesgo:</strong> Medio</p>
+        <div class="info-box">
+          <p><strong>Principales factores de riesgo:</strong></p>
+          <ul>
+            <li><strong>Violencia laboral:</strong> 7.33</li>
+            <li><strong>Falta de control y autonomía:</strong> 7.83</li>
+            <li><strong>Carga mental:</strong> 8.75</li>
+            <li><strong>Características del liderazgo:</strong> 5.83</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <strong>Hallazgo clave por género:</strong> Las mujeres presentan un nivel de riesgo significativamente mayor que los hombres (88.22 vs 84.38), con diferencias notables en violencia laboral (+1.79 puntos) y falta de control y autonomía (+2.14 puntos), lo que indica un entorno laboral más desafiante para el personal femenino.
+    </div>
+  </div>
+
+  <div id="nivel" class="tab-content" style="display: none;">
+    <h2>🏢 Resultados por Nivel Tabular</h2>
+    <div class="chart-container">
+      <canvas id="chartNivel"></canvas>
+    </div>
+    
+    <table>
+      <tr>
+        <th>Rango de Nivel Tabular</th>
+        <th>Puntaje Total</th>
+        <th>Nivel de Riesgo</th>
+      </tr>
+      <tr>
+        <td>Niveles 3 al 8</td>
+        <td>79.84</td>
+        <td>Medio</td>
+      </tr>
+      <tr>
+        <td>Niveles 9 al 12</td>
+        <td>93.17</td>
+        <td>Medio</td>
+      </tr>
+      <tr>
+        <td>Niveles 13 al 17</td>
+        <td>81.87</td>
+        <td>Medio</td>
+      </tr>
+      <tr>
+        <td>Total General</td>
+        <td>86.73</td>
+        <td>Medio</td>
+      </tr>
+    </table>
+
+    <div class="finding">
+      <strong>Hallazgo clave por nivel tabular:</strong> Los empleados en los niveles 9 al 12 presentan el mayor nivel de riesgo (93.17), lo que revela una "trampa del medio" donde estos colaboradores tienen altas responsabilidades pero limitado control, reconocimiento y desarrollo profesional, lo que genera un alto nivel de estrés y descontento.
+    </div>
+  </div>
+
+  <div id="dominios" class="tab-content" style="display: none;">
+    <h2>📈 Análisis Detallado por Dominios</h2>
+    
+    <div class="chart-container">
+      <canvas id="chartDominios"></canvas>
+    </div>
+
+    <h3>Principales dominios con mayor riesgo</h3>
+    
+    <div class="finding severity-high">
+      <strong>Hallazgo 1: Carga mental extremadamente alta</strong><br>
+      La dimensión de "Carga mental" es la más crítica en todos los grupos, con puntajes de 9.00 (hombres), 8.75 (mujeres) y 9.00 (niveles 9-12). Esto indica que el trabajo requiere una concentración extrema, manejo de gran cantidad de información y toma de decisiones rápidas, lo que puede llevar a agotamiento y errores.
+    </div>
+
+    <div class="finding trend-negative">
+      <strong>Hallazgo 2: Deterioro significativo en liderazgo</strong><br>
+      El dominio "Características del liderazgo" ha empeorado notablemente (variación +2.21 respecto a 2023), especialmente en niveles intermedios. Los colaboradores perciben que sus jefes no organizan bien el trabajo, no consideran sus opiniones y no comunican a tiempo la información necesaria.
+    </div>
+
+    <div class="finding severity-medium">
+      <strong>Hallazgo 3: Problemas de relaciones entre supervisores y colaboradores</strong><br>
+      La dimensión "Deficiente relación con los colaboradores que supervisa" ha empeorado en +2.07 puntos, indicando que existe una creciente dificultad en la comunicación, cooperación y aceptación de sugerencias entre jefes y subordinados.
+    </div>
+
+    <div class="finding severity-medium">
+      <strong>Hallazgo 4: Cargas contradictorias en aumento</strong><br>
+      La dimensión "Cargas contradictorias o inconsistentes" ha aumentado +0.90 puntos, lo que indica que los empleados perciben más órdenes contradictorias y tareas que consideran innecesarias, generando frustración y pérdida de sentido en el trabajo.
+    </div>
+  </div>
+
+  <div id="preguntas" class="tab-content" style="display: none;">
+    <h2>📋 Preguntas del Cuestionario NOM-035-STPS-2018</h2>
+    
+    <div class="questions-full">
+      <h3>Dominios con mayor nivel de riesgo</h3>
+      
+      <div class="domain-group">
+        <div class="domain-title">Cargas de trabajo - Nivel de riesgo: Alto</div>
+        <div class="variation">Dimensión con puntaje más alto: Carga mental</div>
+        <div class="variation">Variación respecto a 2023: 0.75</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>9.- Mi trabajo exige que esté muy concentrado</li>
+          <li>10.- Mi trabajo requiere que memorice mucha información</li>
+          <li>11.- En mi trabajo tengo que tomar decisiones difíciles muy rápido</li>
+        </ul>
+      </div>
+      
+      <div class="domain-group">
+        <div class="domain-title">Jornada de trabajo - Nivel de riesgo: Medio</div>
+        <div class="variation">Dimensión con puntaje más alto: Jornadas de trabajo extensas</div>
+        <div class="variation">Variación respecto a 2023: 0.02</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>17.- Trabajo horas extras más de tres veces a la semana</li>
+          <li>18.- Mi trabajo me exige laborar en días de descanso, festivos o fines de semana</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="questions-full">
+      <h3>Dominios con mayor variación (2023-2025)</h3>
+      
+      <div class="domain-group">
+        <div class="domain-title">Liderazgo</div>
+        <div class="variation">Dimensión: Características del liderazgo</div>
+        <div class="variation">Variación respecto a 2023: 2.21</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>37.- Mi jefe ayuda a organizar mejor el trabajo</li>
+          <li>38.- Mi jefe tiene en cuenta mis puntos de vista y opiniones</li>
+          <li>39.- Mi jefe me comunica a tiempo la información relacionada con el trabajo</li>
+          <li>40.- La orientación que me da mi jefe me ayuda a realizar mejor mi trabajo</li>
+          <li>41.- Mi jefe ayuda a solucionar los problemas que se presentan en el trabajo</li>
+        </ul>
+      </div>
+      
+      <div class="domain-group">
+        <div class="domain-title">Relaciones en el trabajo</div>
+        <div class="variation">Dimensión: Deficiente relación con los colaboradores que supervisa</div>
+        <div class="variation">Variación respecto a 2023: 2.07</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>69.- Comunican tarde los asuntos de trabajo</li>
+          <li>70.- Dificultan el logro de los resultados del trabajo</li>
+          <li>71.- Cooperan poco cuando se necesita</li>
+          <li>72.- Ignoran las sugerencias para mejorar su trabajo</li>
+        </ul>
+      </div>
+      
+      <div class="domain-group">
+        <div class="domain-title">Cargas de trabajo</div>
+        <div class="variation">Dimensión: Cargas contradictorias o inconsistentes</div>
+        <div class="variation">Variación respecto a 2023: 0.90</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>15.- En el trabajo me dan órdenes contradictorias</li>
+          <li>16.- Considero que en mi trabajo me piden hacer cosas innecesarias</li>
+        </ul>
+      </div>
+      
+      <div class="domain-group">
+        <div class="domain-title">Liderazgo</div>
+        <div class="variation">Dimensión: Escasa claridad de funciones</div>
+        <div class="variation">Variación respecto a 2023: 0.69</div>
+        <p><strong>Preguntas:</strong></p>
+        <ul>
+          <li>31.- Me informan con claridad cuáles son mis funciones</li>
+          <li>32.- Me explican claramente los resultados que debo obtener en mi trabajo</li>
+          <li>33.- Me explican claramente los objetivos de mi trabajo</li>
+          <li>34.- Me informan con quién puedo resolver problemas o asuntos de trabajo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>⚠️ Áreas de Mayor Preocupación</h2>
+  <p>Tras analizar los datos, se identificaron las siguientes áreas críticas que requieren atención prioritaria:</p>
+  
+  <ol>
+    <li><strong>Carga de trabajo mental y emocional:</strong> Especialmente alta en todos los grupos, con puntuaciones elevadas en carga mental, ritmos acelerados y responsabilidades.</li>
+    <li><strong>Violencia laboral:</strong> Un factor preocupante en todos los segmentos, con puntajes que superan el promedio general.</li>
+    <li><strong>Falta de control y autonomía:</strong> Los empleados perciben limitaciones en su capacidad para tomar decisiones sobre su trabajo y en sus oportunidades de desarrollo.</li>
+    <li><strong>Relaciones con el liderazgo:</strong> Existen problemas de claridad en funciones y características del liderazgo que afectan el ambiente de trabajo.</li>
+    <li><strong>Reconocimiento del desempeño:</strong> Escasa retroalimentación y reconocimiento por el trabajo realizado.</li>
+  </ol>
+
+  <div class="action-plan">
+    <h2>🚀 Líneas de Acción Recomendadas</h2>
+    
+    <h3>1. Implementar Programas de Gestión de Carga de Trabajo</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Realizar auditorías periódicas de carga de trabajo para redistribuir tareas de manera equilibrada</li>
+      <li>Establecer mecanismos para priorizar actividades y evitar sobrecargas</li>
+      <li>Capacitar a supervisores en técnicas de gestión del tiempo y delegación efectiva</li>
+      <li>Implementar pausas activas y estrategias de manejo del estrés cognitivo</li>
+    </ul>
+
+    <h3>2. Fortalecer el Liderazgo y Prevenir la Violencia Laboral</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Capacitar a todos los líderes en liderazgo positivo, comunicación asertiva y resolución de conflictos</li>
+      <li>Establecer canales confidenciales para reportar casos de violencia laboral</li>
+      <li>Desarrollar un código de conducta claro con sanciones para comportamientos inapropiados</li>
+      <li>Implementar programas de coaching para jefes intermedios (niveles 9-12)</li>
+    </ul>
+
+    <h3>3. Mejorar la Autonomía y Oportunidades de Desarrollo</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Implementar planes individuales de desarrollo profesional para cada empleado</li>
+      <li>Fomentar la participación en decisiones que afectan el trabajo diario</li>
+      <li>Crear programas de mentoría y rotación de funciones</li>
+      <li>Establecer mecanismos de toma de decisiones compartidas</li>
+    </ul>
+
+    <h3>4. Fortalecer el Reconocimiento y Retroalimentación</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Implementar un sistema regular de evaluación y retroalimentación (no solo anual)</li>
+      <li>Crear mecanismos de reconocimiento público por logros y buen desempeño</li>
+      <li>Establecer programas de recompensas no económicas (días libres, desarrollo profesional, etc.)</li>
+      <li>Capacitar a jefes en técnicas de retroalimentación constructiva</li>
+    </ul>
+
+    <h3>5. Promover el Equilibrio Trabajo-Familia</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Evaluar la posibilidad de implementar horarios flexibles o trabajo remoto parcial</li>
+      <li>Crear espacios para que los empleados compartan sus necesidades familiares</li>
+      <li>Ofrecer apoyo en momentos de crisis familiar</li>
+      <li>Limitar el trabajo en días de descanso y fines de semana</li>
+    </ul>
+
+    <h3>6. Seguimiento y Evaluación Continua</h3>
+    <p><strong>Acciones:</strong></p>
+    <ul>
+      <li>Realizar mediciones periódicas del clima organizacional (cada 6-12 meses)</li>
+      <li>Crear un comité de bienestar laboral con representantes de diferentes niveles</li>
+      <li>Establecer metas claras de mejora y reportar avances a toda la organización</li>
+      <li>Implementar un sistema de alerta temprana para detectar problemas emergentes</li>
+    </ul>
+  </div>
+
+  <h2>✅ Conclusión</h2>
+  <p>El estudio revela que la Procuraduría Fiscal del Estado tiene un <span class="highlight">nivel de riesgo medio</span> en materia de clima organizacional. Aunque no se encuentran situaciones de riesgo extremo, existen áreas importantes de oportunidad que, si no se atienden, podrían deteriorar el bienestar de los empleados y afectar la productividad institucional.</p>
+  
+  <p>Los resultados indican que los desafíos son comunes pero con intensidades diferentes según el género y nivel jerárquico. Por ello, se recomienda implementar un plan de acción integral que aborde las causas raíz de los problemas identificados, con un enfoque preventivo y participativo.</p>
+  
+  <p>La mejora del clima organizacional no solo beneficia a los empleados, sino que también se traduce en <strong>mayor eficiencia, menor rotación de personal y mejor servicio a la ciudadanía</strong>.</p>
+
+  <footer>
+    <p>Presentación de Resultados - Estudio de Clima Organizacional | Procuraduría Fiscal del Estado</p>
+    <p>Esta información se presenta en términos comprensibles para todo el personal, sin necesidad de conocimientos técnicos especializados.</p>
+  </footer>
+
+  <div class="copyright">
+    @ Derechos de Autor IVR/igm
+  </div>
+
+  <script>
+    // Function to open tabs
+    function openTab(tabName) {
+      var i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+      tablinks = document.getElementsByClassName("tab");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+      document.getElementById(tabName).style.display = "block";
+      event.currentTarget.className += " active";
+    }
+
+    // Initialize charts when page loads
+    window.onload = function() {
+      // Chart for Gender Comparison
+      var ctxGenero = document.getElementById('chartGenero').getContext('2d');
+      var chartGenero = new Chart(ctxGenero, {
+        type: 'bar',
+        data: {
+          labels: ['Hombres', 'Mujeres', 'Total General'],
+          datasets: [{
+            label: 'Puntaje de Riesgo',
+            data: [84.38, 88.22, 86.73],
+            backgroundColor: [
+              'rgba(54, 162, 235, 0.7)',
+              'rgba(255, 99, 132, 0.7)',
+              'rgba(75, 192, 192, 0.7)'
+            ],
+            borderColor: [
+              'rgba(54, 162, 235, 1)',
+              'rgba(255, 99, 132, 1)',
+              'rgba(75, 192, 192, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Puntaje de Riesgo'
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: 'Comparación del Nivel de Riesgo por Género',
+              font: {
+                size: 16
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `Puntaje: ${context.parsed.y}`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Chart for Level Comparison
+      var ctxNivel = document.getElementById('chartNivel').getContext('2d');
+      var chartNivel = new Chart(ctxNivel, {
+        type: 'bar',
+        data: {
+          labels: ['Niveles 3-8', 'Niveles 9-12', 'Niveles 13-17', 'Total General'],
+          datasets: [{
+            label: 'Puntaje de Riesgo',
+            data: [79.84, 93.17, 81.87, 86.73],
+            backgroundColor: [
+              'rgba(75, 192, 192, 0.7)',
+              'rgba(255, 159, 64, 0.7)',
+              'rgba(153, 102, 255, 0.7)',
+              'rgba(201, 203, 207, 0.7)'
+            ],
+            borderColor: [
+              'rgba(75, 192, 192, 1)',
+              'rgba(255, 159, 64, 1)',
+              'rgba(153, 102, 255, 1)',
+              'rgba(201, 203, 207, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Puntaje de Riesgo'
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: 'Comparación del Nivel de Riesgo por Nivel Tabular',
+              font: {
+                size: 16
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `Puntaje: ${context.parsed.y}`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Chart for Domains Comparison
+      var ctxDominios = document.getElementById('chartDominios').getContext('2d');
+      var chartDominios = new Chart(ctxDominios, {
+        type: 'bar',
+        data: {
+          labels: ['Factores propios de la actividad', 'Falta de control sobre el trabajo', 'Liderazgo y relaciones', 'Organización del tiempo', 'Entorno organizacional'],
+          datasets: [{
+            label: 'Hombres',
+            data: [44.67, 14.00, 17.10, 7.46, 9.62],
+            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+          }, {
+            label: 'Mujeres',
+            data: [44.39, 17.00, 22.91, 7.92, 9.33],
+            backgroundColor: 'rgba(255, 99, 132, 0.7)',
+            borderColor: 'rgba(255, 99, 132, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Puntaje por Dominio'
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: 'Comparación de Dominios de Riesgo por Género',
+              font: {
+                size: 16
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `${context.dataset.label}: ${context.parsed.y}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    };
+  </script>
+</body>
+</html>
